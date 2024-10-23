@@ -102,11 +102,11 @@ category와 address는 Item과 일대다 관계이지만 Item당 1개의 row만 
 
 ### 상품 리스트조회(한페이지당 상품 20개) N+1 해결전
 
-![N+1문제 해결전 ](https://github.com/user-attachments/assets/343658d8-fb15-475d-b9b8-466f0e06b73a)
+![N+1문제 해결전](https://github.com/user-attachments/assets/9af512b8-fd6c-4f05-a77f-6ab80df5588f)
 
 ### 상품 리스트조회(한페이지당 상품 20개) N+1 해결후
 
-![쿼리 횟수 1회로 줄임](https://github.com/user-attachments/assets/abf42c98-0edc-400c-8a6a-8b98aff7063c)
+![쿼리 횟수 1회로 줄임](https://github.com/user-attachments/assets/2d0d2c04-4bb3-484d-b19b-22e88119903a)
 
 
 
@@ -114,8 +114,80 @@ category와 address는 Item과 일대다 관계이지만 Item당 1개의 row만 
 
 ![쿼리](https://github.com/user-attachments/assets/fb92cb8f-dd0a-4364-8496-b0f04c84dd6f)
 
-29개의 쿼리에서 1개의 쿼리로 줄이고
+38개의 쿼리에서 1개의 쿼리로 줄이고
 
 의도 했던 대로 쿼리가 변환되는걸 확인했습니다
+
+## 성능 메트릭스 비교
+
+### N+1문제 해결전
+![N+1](https://github.com/user-attachments/assets/ffd19bfc-497e-44e6-8b19-6ef5d6865e77)
+
+### N+1 문제 해결후
+
+![N+1문제 해결](https://github.com/user-attachments/assets/b2501146-fb36-4133-a01e-5433a189d4bc)
+
+**N+1** 문제가 발생했을땐 38개의 `JDBC statemen` 가 실행되었고 
+
+**N+1** 문제를 해결했을땐 1개의 `JDBC statement`가 실행되었습니다.
+
+`JDBC statement`수 만보고 성능개선이 되었는지 확신하기 어렵기에 성능 메트릭스를 통해 비교를 해봤습니다.
+
+**N+1발생** 
+```
+JDBC 연결 획득 시간: 57,400 ns (0.0574 ms)
+JDBC 쿼리 준비 시간: 2,039,100 ns (2.0391 ms)
+JDBC 쿼리 실행 시간: 9,854,000 ns (9.854 ms)
+```
+총 소요시간 
+```
+11.9505 ms
+```
+
+**N+1문제 해결**
+
+```
+JDBC 연결 획득 시간: 82,500 ns (0.0825 ms)
+JDBC 쿼리 준비 시간: 154,100 ns (0.1541 ms)
+JDBC 쿼리 실행 시간: 742,800 ns (0.7428 ms) 
+```
+
+총 소요시간
+
+```
+0.9794 ms
+```
+
+약 91.84% 의 성능개선이 개선됨을 확인하였습니다
+
+### 100명이 동시에 상품리스트에 접근했을때 성능테스트
+
+`JMeter`를 이용해 총 100개의 쓰레드가 동시에 접근했을때
+
+N+1문제 해결전과 후의 응답시간 처리량등의 차이를 확인하기 위해 테스트를 진행해봤습니다.
+
+### 결과
+
+**N+1문제 해결전**
+![지표 해결전](https://github.com/user-attachments/assets/81954db8-e0d1-4814-a962-65b4e039a633)
+
+
+**N+1문제 해결후**
+![지표 해결후](https://github.com/user-attachments/assets/f2c95f30-9991-4ee8-8ecc-552389c85efa)
+
+
+
+- N+1 문제를 해결한 후, 성능 지표에서 다음과 같은 개선이 있었습니다
+  - 평균 응답 시간 약 78% 감소
+  - 최소 응답 시간 약 94% 감소
+  - 최대 응답 시간 약 70% 감소
+  - 표준편차 약 65% 감소
+  - 처리량 약 143% 증가
+  - 수신 KB/초 약 143% 증가
+  - 전송 KB/초 약 143% 증가
+
+
+
+
 
 
