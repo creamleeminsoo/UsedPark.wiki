@@ -1,4 +1,4 @@
-# 👀 N+1문제 Troubleshooting(즉시로딩)
+# 👀 N+1문제 Troubleshooting(Fetch Join)
 
 ## 개요
 
